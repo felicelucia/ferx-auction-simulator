@@ -14,7 +14,7 @@ The goal is a tool that anyone can inspect, rerun and reuse: for teaching, for r
 |---|---|---|
 | `data` | Public GSE results of the 2025 auction, without names (zone, rebate, MW) | **published** – see [data/README.md](data/README.md) |
 | `mechanism` | Auction rules: demand curve, zonal coefficients, ranking, pay-as-bid | **published** – see [docs/mechanism.md](docs/mechanism.md) |
-| `finance` | Project economics and minimum acceptable price | planned |
+| `finance` | Project economics and minimum acceptable price | **published** (first version) – see [docs/finance.md](docs/finance.md) |
 | `strategy` | How bidders choose their price, iterated to equilibrium | planned, to be rebuilt from the literature |
 | `validation` | Backtest on the 2025 auction, then comparison with the December 2026 outcome | rules backtest **published** – see [docs/backtest_2025.md](docs/backtest_2025.md); behaviour backtest planned |
 
