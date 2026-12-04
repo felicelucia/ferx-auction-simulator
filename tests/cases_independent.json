@@ -1,0 +1,644 @@
+[
+ {
+  "n": 1,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    100,
+    50
+   ],
+   [
+    "B",
+    "NORD",
+    100,
+    60
+   ],
+   [
+    "C",
+    "NORD",
+    100,
+    70
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 300,
+  "marginal_ranking_price": 70,
+  "per_bid": [
+   [
+    "A",
+    50,
+    true,
+    true
+   ],
+   [
+    "B",
+    60,
+    true,
+    true
+   ],
+   [
+    "C",
+    70,
+    true,
+    true
+   ]
+  ]
+ },
+ {
+  "n": 2,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    100,
+    80
+   ],
+   [
+    "B",
+    "NORD",
+    200,
+    95
+   ],
+   [
+    "C",
+    "NORD",
+    50,
+    98
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B"
+  ],
+  "total_mw": 300,
+  "marginal_ranking_price": 95,
+  "per_bid": [
+   [
+    "A",
+    80,
+    true,
+    true
+   ],
+   [
+    "B",
+    95,
+    true,
+    true
+   ],
+   [
+    "C",
+    98,
+    true,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 3,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    1000,
+    60
+   ],
+   [
+    "B",
+    "NORD",
+    1500,
+    76.3705
+   ],
+   [
+    "C",
+    "NORD",
+    100,
+    90
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B"
+  ],
+  "total_mw": 2500,
+  "marginal_ranking_price": 76.3705,
+  "per_bid": [
+   [
+    "A",
+    60,
+    true,
+    true
+   ],
+   [
+    "B",
+    76.3705,
+    true,
+    true
+   ],
+   [
+    "C",
+    90,
+    false,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 4,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    1000,
+    60
+   ],
+   [
+    "B",
+    "NORD",
+    500,
+    85
+   ],
+   [
+    "C",
+    "NORD",
+    100,
+    95
+   ]
+  ],
+  "accepted": [
+   "A"
+  ],
+  "total_mw": 1000,
+  "marginal_ranking_price": 60,
+  "per_bid": [
+   [
+    "A",
+    60,
+    true,
+    true
+   ],
+   [
+    "B",
+    85,
+    true,
+    false
+   ],
+   [
+    "C",
+    95,
+    false,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 5,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    1500,
+    40
+   ],
+   [
+    "B",
+    "NORD",
+    2000,
+    50
+   ],
+   [
+    "C",
+    "NORD",
+    100,
+    60
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B"
+  ],
+  "total_mw": 3500,
+  "marginal_ranking_price": 50,
+  "per_bid": [
+   [
+    "A",
+    40,
+    true,
+    true
+   ],
+   [
+    "B",
+    50,
+    false,
+    true
+   ],
+   [
+    "C",
+    60,
+    false,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 6,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    1600,
+    40
+   ],
+   [
+    "B",
+    "NORD",
+    1800,
+    50
+   ],
+   [
+    "C",
+    "NORD",
+    200,
+    60
+   ],
+   [
+    "D",
+    "NORD",
+    100,
+    65
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 3600,
+  "marginal_ranking_price": 60,
+  "per_bid": [
+   [
+    "A",
+    40,
+    true,
+    true
+   ],
+   [
+    "B",
+    50,
+    false,
+    true
+   ],
+   [
+    "C",
+    60,
+    false,
+    true
+   ],
+   [
+    "D",
+    65,
+    false,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 7,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "SICI",
+    497.841,
+    50
+   ],
+   [
+    "B",
+    "SICI",
+    50,
+    55
+   ],
+   [
+    "C",
+    "SICI",
+    100,
+    57
+   ],
+   [
+    "D",
+    "NORD",
+    3000,
+    60
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "D"
+  ],
+  "total_mw": 3547.841,
+  "marginal_ranking_price": 60,
+  "per_bid": [
+   [
+    "A",
+    50,
+    true,
+    true
+   ],
+   [
+    "B",
+    55,
+    true,
+    true
+   ],
+   [
+    "C",
+    63.2,
+    false,
+    false
+   ],
+   [
+    "D",
+    60,
+    true,
+    true
+   ]
+  ]
+ },
+ {
+  "n": 8,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "SICI",
+    500,
+    50
+   ],
+   [
+    "B",
+    "SICI",
+    500,
+    55
+   ],
+   [
+    "C",
+    "SICI",
+    497.841,
+    60
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 1497.841,
+  "marginal_ranking_price": 66.2,
+  "per_bid": [
+   [
+    "A",
+    50,
+    true,
+    true
+   ],
+   [
+    "B",
+    61.2,
+    false,
+    true
+   ],
+   [
+    "C",
+    66.2,
+    false,
+    true
+   ]
+  ]
+ },
+ {
+  "n": 9,
+  "rule_5pct": false,
+  "bids": [
+   [
+    "A",
+    "SICI",
+    500,
+    50
+   ],
+   [
+    "B",
+    "SICI",
+    500,
+    55
+   ],
+   [
+    "C",
+    "SICI",
+    497.842,
+    60
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 1497.842,
+  "marginal_ranking_price": 67.8,
+  "per_bid": [
+   [
+    "A",
+    50,
+    true,
+    true
+   ],
+   [
+    "B",
+    62.8,
+    false,
+    true
+   ],
+   [
+    "C",
+    67.8,
+    false,
+    true
+   ]
+  ]
+ },
+ {
+  "n": 10,
+  "rule_5pct": true,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    179,
+    60
+   ],
+   [
+    "B",
+    "NORD",
+    10,
+    90
+   ],
+   [
+    "C",
+    "NORD",
+    11,
+    95
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B"
+  ],
+  "total_mw": 189,
+  "marginal_ranking_price": 90,
+  "per_bid": [
+   [
+    "A",
+    60,
+    true,
+    true
+   ],
+   [
+    "B",
+    90,
+    true,
+    true
+   ],
+   [
+    "C",
+    95,
+    true,
+    false
+   ]
+  ]
+ },
+ {
+  "n": 11,
+  "rule_5pct": true,
+  "bids": [
+   [
+    "A",
+    "NORD",
+    200,
+    60
+   ],
+   [
+    "B",
+    "NORD",
+    147.5,
+    70
+   ],
+   [
+    "C",
+    "NORD",
+    20,
+    80
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 367.5,
+  "marginal_ranking_price": 80,
+  "per_bid": [
+   [
+    "A",
+    60,
+    true,
+    true
+   ],
+   [
+    "B",
+    70,
+    true,
+    true
+   ],
+   [
+    "C",
+    80,
+    true,
+    true
+   ]
+  ]
+ },
+ {
+  "n": 12,
+  "rule_5pct": true,
+  "bids": [
+   [
+    "A",
+    "SARD",
+    200,
+    60
+   ],
+   [
+    "B",
+    "SARD",
+    153,
+    61
+   ],
+   [
+    "C",
+    "SARD",
+    10,
+    67
+   ],
+   [
+    "D",
+    "NORD",
+    4,
+    68.47
+   ]
+  ],
+  "accepted": [
+   "A",
+   "B",
+   "C"
+  ],
+  "total_mw": 363,
+  "marginal_ranking_price": 75.7,
+  "per_bid": [
+   [
+    "A",
+    60,
+    true,
+    true
+   ],
+   [
+    "B",
+    61,
+    true,
+    true
+   ],
+   [
+    "C",
+    75.7,
+    false,
+    true
+   ],
+   [
+    "D",
+    68.47,
+    true,
+    false
+   ]
+  ]
+ }
+]

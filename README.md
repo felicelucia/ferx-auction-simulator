@@ -11,12 +11,28 @@ The goal is a tool that anyone can inspect, rerun and reuse: for teaching, for r
 | Module | What it does | State |
 |---|---|---|
 | `data` | Public GSE results of the 2025 auction, anonymised (zone, price, MW) | ready, not yet published here |
-| `mechanism` | Auction rules: demand curve, zonal coefficients, ranking, pay-as-bid | written, under independent verification |
+| `mechanism` | Auction rules: demand curve, zonal coefficients, ranking, pay-as-bid | **published** – see [docs/mechanism.md](docs/mechanism.md) |
 | `finance` | Project economics and minimum acceptable price | planned |
 | `strategy` | How bidders choose their price, iterated to equilibrium | planned, to be rebuilt from the literature |
 | `validation` | Backtest on the 2025 auction, then comparison with the December 2026 outcome | planned |
 
 Code is published module by module, only after it passes its acceptance test.
+
+## Quick start
+
+```python
+from ferx.mechanism import Bid, clear_auction
+
+result = clear_auction([
+    Bid("a", "SICI", 400, 50.0),
+    Bid("b", "SICI", 200, 52.0),
+    Bid("c", "SICI", 1500, 54.0),
+    Bid("n", "NORD", 2000, 60.0),
+])
+print(result.accepted_ids, result.total_mw, result.zone_coefficient["SICI"])
+```
+
+Run the tests with `python -m pytest`. Python 3.10 or later, no dependencies besides `pytest`.
 
 ## How it is verified
 
