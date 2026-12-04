@@ -45,14 +45,8 @@ Several AI systems are used as reviewers at each step. They do not produce the n
 
 To be defined.
 
----
+## Author
 
-## In italiano
+Felice Lucia. Contributions and critical reviews are welcome through issues and pull requests.
 
-Simulatore aperto delle aste FER X, a partire dalla prima gara del fotovoltaico del FER X Definitivo (offerte dal 7 al 17 dicembre 2026).
-
-**È un lavoro in corso. Non contiene previsioni né consulenza.**
-
-Il codice viene pubblicato un modulo alla volta, solo dopo aver superato la sua verifica: regole dell'asta scritte due volte in modo indipendente, costi ricavati dalle offerte 2025, regola di offerta presa dalla letteratura scientifica, prova sull'asta 2025 prima di usarlo sul 2026.
-
-A cura di Felice Lucia.
+All code, comments and documentation in this repository are in English.
