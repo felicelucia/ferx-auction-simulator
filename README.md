@@ -1,6 +1,8 @@
 # FER X Auction Simulator
 
-**Status: work in progress. Nothing here is a forecast or advice.**
+**Status: work in progress.**
+
+Results are probabilities, not certainties: nobody knows how the other bidders will bid. The tool shows what follows from stated assumptions.
 
 An open simulator of Italy's FER X renewable support auctions, starting with the first solar PV round of the "FER X Definitivo" scheme (bids 7–17 December 2026).
 
