@@ -23,7 +23,7 @@ Values for round PC_FTV_2026_01: PES 100.071, PE 84.271, PEI 68.470 EUR/MWh; con
 
 ## Assumptions (not settled by the texts)
 
-1. **Order inside a zone.** "In ordine di merito" is not defined. The code uses ascending offered price. No official clarification was found. Other readings will be added as options.
+1. **Order inside a zone.** "In ordine di merito" is not defined in the FER X texts. The default is ascending offered price, which is what "merit order" means elsewhere in Italian electricity regulation (GME market rules order sell offers by non-decreasing price). No official clarification was found. The alternative reading "order of submission" is available as `intra_zone_order="submission"`, so its effect can be measured.
 2. **5% rule granularity.** Whole bids are excluded until 5% is reached; the excluded capacity can therefore exceed 5%.
 3. **5% rule and coefficients.** PcompZ and the coefficients are computed on all submitted bids, before the 5% exclusion.
 4. **Ties.** The priority criteria need data that is not public. Ties in POC are ordered by input position and reported; `outcome_depends_on_tie` says whether a tie sits at the margin.

@@ -152,15 +152,17 @@ def clear_auction(
     """Rank the bids and select the accepted ones.
 
     intra_zone_order: how bids fill a zone's penalty-free quota. The texts say
-    "in ordine di merito" without defining it; "price" (ascending offered price)
-    is the only interpretation implemented so far.
+    "in ordine di merito" without defining it. "price" (default) uses ascending
+    offered price, the usual meaning of merit order in Italian electricity
+    regulation. "submission" uses the order of the input list, to test the
+    alternative reading that bids fill the quota in order of submission.
 
     Ties in ranking price are ordered by input position, because the priority
     criteria of Decree art. 8 par. 6 need data that is not public. They are
     reported, and outcome_depends_on_tie tells whether a tie sits at the margin.
     """
-    if intra_zone_order != "price":
-        raise ValueError("only intra_zone_order='price' is implemented")
+    if intra_zone_order not in ("price", "submission"):
+        raise ValueError("intra_zone_order must be 'price' or 'submission'")
 
     rows = []
     seen = set()
@@ -183,6 +185,7 @@ def clear_auction(
     offered = {z: 0 for z in ZONES}
     for r in rows:
         offered[r["b"].zone] += r["q"]
+    zone_key = (lambda r: (r["p"], r["pos"])) if intra_zone_order == "price" else (lambda r: r["pos"])
     for z in ZONES:
         if zonal_coefficients:
             coef[z] = zone_coefficient(z, offered[z] / _KW)
@@ -190,7 +193,7 @@ def clear_auction(
         quota = _kw(ZONE_QUOTA_MW[z])
         cumulative = 0
         crossed = False
-        for r in sorted((r for r in rows if r["b"].zone == z), key=lambda r: (r["p"], r["pos"])):
+        for r in sorted((r for r in rows if r["b"].zone == z), key=zone_key):
             r["in_quota"] = not crossed
             r["poc"] = r["p"] + (penalty if crossed else 0)
             cumulative += r["q"]

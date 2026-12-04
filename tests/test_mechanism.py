@@ -95,3 +95,12 @@ def test_input_validation():
         clear_auction([Bid("a", "NORD", 10, 101)])
     with pytest.raises(ValueError):
         clear_auction([Bid("a", "NORD", 10, 60), Bid("a", "NORD", 10, 61)])
+
+
+def test_alternative_reading_submission_order():
+    bids = [Bid("late_cheap", "SICI", 400, 50), Bid("x", "SICI", 1500, 54), Bid("n", "NORD", 2000, 60)]
+    first = [bids[1], bids[0], bids[2]]          # the expensive Sicilian bid was submitted first
+    by_price = {b.id: b for b in clear_auction(first, rule_5pct=False).bids}
+    by_time = {b.id: b for b in clear_auction(first, rule_5pct=False, intra_zone_order="submission").bids}
+    assert by_price["late_cheap"].in_quota and by_price["x"].in_quota       # x is the bid that exceeds the quota
+    assert by_time["x"].in_quota and not by_time["late_cheap"].in_quota     # quota already exceeded by x
