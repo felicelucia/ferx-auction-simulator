@@ -12,11 +12,11 @@ The goal is a tool that anyone can inspect, rerun and reuse: for teaching, for r
 
 | Module | What it does | State |
 |---|---|---|
-| `data` | Public GSE results of the 2025 auction, anonymised (zone, price, MW) | ready, not yet published here |
+| `data` | Public GSE results of the 2025 auction, without names (zone, rebate, MW) | **published** – see [data/README.md](data/README.md) |
 | `mechanism` | Auction rules: demand curve, zonal coefficients, ranking, pay-as-bid | **published** – see [docs/mechanism.md](docs/mechanism.md) |
 | `finance` | Project economics and minimum acceptable price | planned |
 | `strategy` | How bidders choose their price, iterated to equilibrium | planned, to be rebuilt from the literature |
-| `validation` | Backtest on the 2025 auction, then comparison with the December 2026 outcome | planned |
+| `validation` | Backtest on the 2025 auction, then comparison with the December 2026 outcome | rules backtest **published** – see [docs/backtest_2025.md](docs/backtest_2025.md); behaviour backtest planned |
 
 Code is published module by module, only after it passes its acceptance test.
 
