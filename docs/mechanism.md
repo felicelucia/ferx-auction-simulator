@@ -26,7 +26,7 @@ Values for round PC_FTV_2026_01: PES 100.071, PE 84.271, PEI 68.470 EUR/MWh; con
 1. **Order inside a zone.** "In ordine di merito" is not defined in the FER X texts. The default is ascending offered price, which is what "merit order" means elsewhere in Italian electricity regulation (GME market rules order sell offers by non-decreasing price). No official clarification was found. The alternative reading "order of submission" is available as `intra_zone_order="submission"`, so its effect can be measured.
 2. **5% rule granularity.** Whole bids are excluded until 5% is reached; the excluded capacity can therefore exceed 5%.
 3. **5% rule and coefficients.** PcompZ and the coefficients are computed on all submitted bids, before the 5% exclusion.
-4. **Ties.** The priority criteria need data that is not public. Ties in POC are ordered by input position and reported; `outcome_depends_on_tie` says whether a tie sits at the margin.
+4. **Ties.** The priority criteria need data that is not public, so ties follow the input order. The clearing is run with ties in both directions; if accepted bids, zone-quota exemptions or 5% exclusions differ, `outcome_depends_on_tie` is set and the result needs the priority data.
 5. **Beyond Table 1.** More than 7 GW above a zone quota raises an error instead of extrapolating.
 6. **Exact contact.** A bid whose POC equals the demand price exactly at the point where it starts is admitted. This matters only for exact equality.
 
@@ -34,7 +34,8 @@ Values for round PC_FTV_2026_01: PES 100.071, PE 84.271, PEI 68.470 EUR/MWh; con
 
 - **Independent second implementation.** The rules were implemented a second time from the legal texts only, without access to this code, together with 12 hand-computed test cases (`tests/cases_independent.json`). Both implementations agree on all 12.
 - **Randomised cross-check.** On 1,090 random auctions built from the public 2025 bids (300 to 7,800 MW, with and without the 5% rule), the two implementations return the same accepted bids, total capacity and ranking price for every bid.
-- **Adversarial reviews.** Two further reviewers were asked to find errors. Result: no logic error confirmed; threshold comparisons were moved to exact integer arithmetic; input validation and tie reporting were added.
+- **Adversarial reviews.** Three further reviews were run on the published code. Confirmed and fixed: prices and capacities were rounded before comparison (now exact rational arithmetic, no rounding); ties that change the outcome were not always flagged (now detected at every step). Each counterexample is a test. Not confirmed: no error in the logic of the rules.
+- **2025 auction.** The rules reproduce the published 2025 ranking exactly (see `backtest_2025.md`); the second implementation reproduces it independently.
 - **Limit of the verification.** Both implementations share assumption 1 above, so agreement does not validate it.
 
 ## Not covered yet

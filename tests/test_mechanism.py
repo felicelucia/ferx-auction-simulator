@@ -22,8 +22,9 @@ def test_independent_cases(case):
     assert res.total_mw == pytest.approx(case["total_mw"], abs=1e-9)
     assert res.marginal_ranking_price == pytest.approx(case["marginal_ranking_price"], abs=1e-9)
     by_id = {b.id: b for b in res.bids}
-    for bid_id, poc, _in_quota, accepted in case["per_bid"]:
+    for bid_id, poc, in_quota, accepted in case["per_bid"]:
         assert by_id[bid_id].ranking_price == pytest.approx(poc, abs=1e-9)
+        assert by_id[bid_id].in_quota == in_quota
         assert by_id[bid_id].accepted == accepted
 
 
@@ -107,8 +108,7 @@ def test_alternative_reading_submission_order():
 
 
 def test_zone_filled_exactly_to_its_quota_has_no_coefficient():
-    q = 497.841
-    res = clear_auction([Bid("a", "SICI", 400, 50), Bid("b", "SICI", q - 400, 52),
+    res = clear_auction([Bid("a", "SICI", 400, 50), Bid("b", "SICI", 97.841, 52),      # 400 + 97.841 = quota
                          Bid("n", "NORD", 2000, 60)], rule_5pct=False)
     assert res.zone_coefficient["SICI"] == 0.0
     assert all(b.in_quota for b in res.bids)
@@ -136,3 +136,43 @@ def test_tie_on_a_vertical_step_is_flagged():
     res = clear_auction([Bid("a", "NORD", 3300, 60), Bid("b", "NORD", 150, 68.0), Bid("c", "CNOR", 150, 68.0),
                          Bid("d", "NORD", 150, 68.0)], rule_5pct=False)
     assert res.outcome_depends_on_tie
+
+
+# --- Counterexamples found by the independent reviewer (second implementation) ---
+
+def test_prices_are_not_rounded():
+    # The demand price at 370.191 MW is 84.169718098...; a bid at 84.1697181 is just above it.
+    res = clear_auction([Bid("a", "NORD", 370.191, 50.0355), Bid("b", "NORD", 20, 84.1697181),
+                         Bid("c", "NORD", 10, 94.06674)], rule_5pct=False)
+    assert res.accepted_ids == ["a"]
+
+
+def test_capacities_are_not_rounded():
+    # 3499.9996 MW leaves room under the maximum: the next bid is admitted in full.
+    res = clear_auction([Bid("a", "NORD", 3499.9996, 50.0355), Bid("b", "NORD", 2, 60.0426),
+                         Bid("c", "NORD", 10, 70.0497)], rule_5pct=False)
+    assert res.accepted_ids == ["a", "b"]
+    assert res.total_mw == pytest.approx(3501.9996)
+
+
+def test_tie_created_by_a_coefficient_is_flagged_in_both_input_orders():
+    a, b, c = Bid("a", "SICI", 500, 50), Bid("b", "SICI", 500, 53.8), Bid("c", "NORD", 3000, 60)
+    assert clear_auction([a, b, c], rule_5pct=False).outcome_depends_on_tie      # b gets +6.2 -> 60, same as c
+    assert clear_auction([a, c, b], rule_5pct=False).outcome_depends_on_tie
+
+
+def test_tie_inside_the_zone_quota_is_flagged():
+    bids = [Bid("a", "SICI", 500, 50), Bid("b", "SICI", 100, 50), Bid("n", "NORD", 3000, 55)]
+    assert clear_auction(bids, rule_5pct=False).outcome_depends_on_tie
+
+
+def test_tie_in_the_5pct_exclusion_is_flagged():
+    bids = [Bid("a", "NORD", 179, 60), Bid("b", "NORD", 10, 90), Bid("c", "NORD", 11, 90)]
+    assert clear_auction(bids, rule_5pct=True).outcome_depends_on_tie
+
+
+def test_ties_that_do_not_matter_are_not_flagged():
+    bids = [Bid("a", "NORD", 100, 50), Bid("b", "NORD", 100, 50), Bid("c", "NORD", 100, 60)]
+    res = clear_auction(bids, rule_5pct=False)
+    assert res.ranking_price_ties == [("a", "b")]
+    assert not res.outcome_depends_on_tie

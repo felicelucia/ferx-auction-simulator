@@ -9,14 +9,16 @@ Sources (see docs/mechanism.md for the article-by-article mapping):
 Scope: ordinary solar PV ranking (not the NZIA ranking).
 
 Inputs and outputs are plain floats, but every comparison that decides the
-outcome (zone quotas, coefficient brackets, 5% rule, demand curve) is done on
-integer kW and integer micro-EUR/MWh, so thresholds are not affected by floating
-point. `demand_price` is a float helper for display only.
+outcome (zone quotas, coefficient brackets, 5% rule, demand curve) is done with
+exact rational arithmetic on the decimal value of each input, with no rounding
+of prices or capacities. `demand_price` is a float helper for display only.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from fractions import Fraction
+from math import ceil
 from typing import Iterable, Sequence
 
 ZONES = ("NORD", "CNOR", "CSUD", "SUD", "CALA", "SICI", "SARD")
@@ -73,18 +75,11 @@ RULES_PV_2026 = AuctionRules("PC_FTV_2026_01", PRICE_UPPER, PRICE_STRIKE, PRICE_
 # for northern and central regions changed the tariff paid, not the ranking.
 RULES_PV_2025 = AuctionRules("PC_FTV_2025_01", 90.689, 76.369, 62.050, 600.0, 1000.0, 8000.0)
 
-_KW = 1_000          # kW per MW
-_UE = 1_000_000      # micro-EUR per EUR
 
 
-def _kw(mw: float) -> int:
-    return round(mw * _KW)
-
-
-def _ue(eur: float) -> int:
-    return round(eur * _UE)
-
-
+def _x(value: float) -> Fraction:
+    """Exact rational value of a decimal input (84.1697181 stays 84.1697181)."""
+    return Fraction(str(value))
 
 
 @dataclass(frozen=True)
@@ -143,33 +138,102 @@ def demand_price(mw: float, rules: "AuctionRules" = None) -> float | None:
 
 def zone_coefficient(zone: str, offered_mw: float, rules: "AuctionRules" = None) -> float:
     """Locational coefficient for a zone given all capacity submitted there."""
-    r = rules or RULES_PV_2026
-    excess = _kw(offered_mw) - _kw(r.zone_quota_mw[zone])
+    return _coefficient(zone, _x(offered_mw), rules or RULES_PV_2026)
+
+
+def _coefficient(zone: str, offered: Fraction, rules: "AuctionRules") -> float:
+    excess = offered - _x(rules.zone_quota_mw[zone])
     if excess <= 0:
         return 0.0
-    bracket = (excess - 1) // (1000 * _KW)   # exactly 1 GW still falls in the first bracket
+    bracket = ceil(excess / 1000) - 1        # exactly 1 GW still falls in the first bracket
     if bracket > 6:
         raise ValueError(f"{zone}: more than 7 GW beyond the quota; Table 1 is not defined")
-    return r.zone_coefficient[zone][bracket]
+    return rules.zone_coefficient[zone][bracket]
 
 
-def _demand_admits(taken_kw: int, poc: int, rules: "AuctionRules" = None) -> bool:
-    """True if a block starting at taken_kw with ranking price poc is on or under the demand curve.
+def _demand_admits(taken: Fraction, poc: Fraction, rules: "AuctionRules" = None) -> bool:
+    """True if a block starting at `taken` MW with ranking price `poc` is on or under the demand curve.
 
     A block that touches the curve at its starting point is admitted (Operating
     Rules B.4.4: the last accepted bid is the one that intersects the demand curve).
+    The texts do not settle this corner case beyond doubt; it only matters for exact equality.
     """
     r = rules or RULES_PV_2026
-    pes, pe, pei = _ue(r.price_upper), _ue(r.price_strike), _ue(r.price_lower)
-    qmin, qobj, qmax = _kw(r.cap_min), _kw(r.cap_target), _kw(r.cap_max)
-    if taken_kw >= qmax or poc > pes:
+    pes, pe, pei = _x(r.price_upper), _x(r.price_strike), _x(r.price_lower)
+    qmin, qobj, qmax = _x(r.cap_min), _x(r.cap_target), _x(r.cap_max)
+    if taken >= qmax or poc > pes:
         return False
     if poc <= pei:
         return True
     if poc <= pe:       # segment target -> maximum
-        return (taken_kw - qobj) * (pe - pei) <= (pe - poc) * (qmax - qobj)
+        return (taken - qobj) * (pe - pei) <= (pe - poc) * (qmax - qobj)
     # segment minimum -> target (flat at the upper price up to the minimum contingent)
-    return (taken_kw - qmin) * (pes - pe) <= (pes - poc) * (qobj - qmin)
+    return (taken - qmin) * (pes - pe) <= (pes - poc) * (qobj - qmin)
+
+
+def _clear(bids, rules, zonal_coefficients, rule_5pct, intra_zone_order, tie):
+    """One clearing pass. `tie` is +1 or -1: the direction in which equal keys are ordered."""
+    has_zones = rules.zone_quota_mw is not None
+    pe, pei = _x(rules.price_strike), _x(rules.price_lower)
+    qobj = _x(rules.cap_target)
+    coef_cap = _x(rules.price_upper) * 3 / 10     # Operating Rules B.4.4: min(0.3 * PES; CZM)
+
+    rows = [{"pos": pos, "b": b, "q": _x(b.mw), "p": _x(b.price), "poc": _x(b.price),
+             "in_quota": True, "x5": False, "acc": False} for pos, b in enumerate(bids)]
+
+    # Locational coefficient (DD 93 art. 3 par. 7): one bracket per zone, on all capacity
+    # submitted in the zone; bids after the first one that exceeds the quota are penalised.
+    zones = tuple(rules.zone_quota_mw) if has_zones else ()
+    coef = {z: 0.0 for z in zones}
+    offered = {z: Fraction(0) for z in zones}
+    for r in rows:
+        if has_zones:
+            offered[r["b"].zone] += r["q"]
+    if intra_zone_order == "price":
+        zone_key = lambda r: (r["p"], tie * r["pos"])
+    else:
+        zone_key = lambda r: r["pos"]
+    for z in zones:
+        if zonal_coefficients:
+            coef[z] = _coefficient(z, offered[z], rules)
+        penalty = min(_x(coef[z]), coef_cap)
+        quota = _x(rules.zone_quota_mw[z])
+        cumulative = Fraction(0)
+        crossed = False
+        for r in sorted((r for r in rows if r["b"].zone == z), key=zone_key):
+            r["in_quota"] = not crossed
+            r["poc"] = r["p"] + (penalty if crossed else 0)
+            cumulative += r["q"]
+            if cumulative > quota:
+                crossed = True
+
+    ranked = sorted(rows, key=lambda r: (r["poc"], tie * r["pos"]))
+
+    # 5% rule (Decree art. 8 par. 3, Operating Rules B.4.4).
+    submitted = sum(r["q"] for r in rows)
+    below_strike = sum(r["q"] for r in rows if r["p"] < pe)
+    triggered = rule_5pct and below_strike * 20 < qobj * 21
+    if triggered:
+        removed = Fraction(0)
+        for r in reversed(ranked):
+            if removed * 20 >= submitted:
+                break
+            if r["p"] < pei:         # protected: offered price below the lower price
+                continue
+            r["x5"] = True           # assumption: whole bids, until 5% is reached
+            removed += r["q"]
+
+    taken = Fraction(0)
+    accepted = []
+    for r in ranked:
+        if r["x5"]:
+            continue
+        if not _demand_admits(taken, r["poc"], rules):
+            break
+        r["acc"] = True
+        accepted.append(r)
+        taken += r["q"]          # the last accepted bid is admitted in full
+    return rows, ranked, accepted, taken, coef, offered, triggered
 
 
 def clear_auction(
@@ -188,21 +252,19 @@ def clear_auction(
     regulation. "submission" uses the order of the input list, to test the
     alternative reading that bids fill the quota in order of submission.
 
-    Ties in ranking price are ordered by input position, because the priority
-    criteria of Decree art. 8 par. 6 need data that is not public. They are
-    reported, and outcome_depends_on_tie tells whether a tie sits at the margin.
+    Ties. Equal prices are resolved in the legal texts by priority criteria that
+    need data that is not public (Decree art. 8 par. 6). Here ties follow the
+    input order. The clearing is run twice, with ties in input order and in
+    reverse order: if the accepted bids, the zone-quota exemptions or the 5%
+    exclusions differ, outcome_depends_on_tie is True and the result should not
+    be trusted without the priority data.
     """
     if intra_zone_order not in ("price", "submission"):
         raise ValueError("intra_zone_order must be 'price' or 'submission'")
-
+    bids = list(bids)
     has_zones = rules.zone_quota_mw is not None
-    pes, pe, pei = _ue(rules.price_upper), _ue(rules.price_strike), _ue(rules.price_lower)
-    qobj = _kw(rules.cap_target)
-    coef_cap = pes * 3 // 10     # Operating Rules B.4.4: min(0.3 * PES; CZM)
-
-    rows = []
     seen = set()
-    for pos, b in enumerate(bids):
+    for b in bids:
         if b.id in seen:
             raise ValueError(f"duplicate bid id: {b.id}")
         seen.add(b.id)
@@ -212,76 +274,27 @@ def clear_auction(
             raise ValueError(f"bid {b.id}: capacity must be positive")
         if not (0 <= b.price <= rules.price_upper):
             raise ValueError(f"bid {b.id}: price must be between 0 and {rules.price_upper}")
-        rows.append({"pos": pos, "b": b, "q": _kw(b.mw), "p": _ue(b.price), "poc": _ue(b.price),
-                     "in_quota": True, "x5": False, "acc": False})
 
-    # Locational coefficient (DD 93 art. 3 par. 7): one bracket per zone, on all capacity
-    # submitted in the zone; bids after the first one that exceeds the quota are penalised.
-    zones = tuple(rules.zone_quota_mw) if has_zones else ()
-    coef = {z: 0.0 for z in zones}
-    offered = {z: 0 for z in zones}
-    for r in rows:
-        if has_zones:
-            offered[r["b"].zone] += r["q"]
-    zone_key = (lambda r: (r["p"], r["pos"])) if intra_zone_order == "price" else (lambda r: r["pos"])
-    for z in zones:
-        if zonal_coefficients:
-            coef[z] = zone_coefficient(z, offered[z] / _KW, rules)
-        penalty = min(_ue(coef[z]), coef_cap)
-        quota = _kw(rules.zone_quota_mw[z])
-        cumulative = 0
-        crossed = False
-        for r in sorted((r for r in rows if r["b"].zone == z), key=zone_key):
-            r["in_quota"] = not crossed
-            r["poc"] = r["p"] + (penalty if crossed else 0)
-            cumulative += r["q"]
-            if cumulative > quota:
-                crossed = True
+    args = (bids, rules, zonal_coefficients, rule_5pct, intra_zone_order)
+    rows, ranked, accepted, taken, coef, offered, triggered = _clear(*args, tie=1)
+    rows_rev = _clear(*args, tie=-1)[0]
+    signature = lambda rs: [(r["acc"], r["in_quota"], r["x5"]) for r in rs]
+    depends_on_tie = signature(rows) != signature(rows_rev)
 
-    ranked = sorted(rows, key=lambda r: (r["poc"], r["pos"]))
     ties = [(a["b"].id, b["b"].id) for a, b in zip(ranked, ranked[1:]) if a["poc"] == b["poc"]]
-
-    # 5% rule (Decree art. 8 par. 3, Operating Rules B.4.4).
-    submitted = sum(r["q"] for r in rows)
-    below_strike = sum(r["q"] for r in rows if r["p"] < pe)
-    triggered = rule_5pct and below_strike * 20 < qobj * 21
-    if triggered:
-        removed = 0
-        for r in reversed(ranked):
-            if removed * 20 >= submitted:
-                break
-            if r["p"] < pei:         # protected: offered price below the lower price
-                continue
-            r["x5"] = True           # assumption: whole bids, until 5% is reached
-            removed += r["q"]
-
-    taken = 0
-    accepted = []
-    stop_poc = None
-    for r in ranked:
-        if r["x5"]:
-            continue
-        if not _demand_admits(taken, r["poc"], rules):
-            stop_poc = r["poc"]
-            break
-        r["acc"] = True
-        accepted.append(r)
-        taken += r["q"]          # the last accepted bid is admitted in full
-
     marginal = accepted[-1]["poc"] if accepted else None
-    tie_at_margin = marginal is not None and stop_poc == marginal
-
+    zones = tuple(rules.zone_quota_mw) if has_zones else ()
     return ClearingResult(
-        bids=[BidResult(r["b"].id, r["b"].zone, r["b"].mw, r["b"].price, r["poc"] / _UE,
+        bids=[BidResult(r["b"].id, r["b"].zone, r["b"].mw, r["b"].price, float(r["poc"]),
                         r["in_quota"], r["x5"], r["acc"]) for r in rows],
         accepted_ids=[r["b"].id for r in accepted],
-        total_mw=taken / _KW,
-        marginal_ranking_price=None if marginal is None else marginal / _UE,
+        total_mw=float(taken),
+        marginal_ranking_price=None if marginal is None else float(marginal),
         zone_coefficient=coef,
-        zone_offered_mw={z: offered[z] / _KW for z in zones},
+        zone_offered_mw={z: float(offered[z]) for z in zones},
         rule_5pct_triggered=triggered,
         ranking_price_ties=ties,
-        outcome_depends_on_tie=tie_at_margin,
+        outcome_depends_on_tie=depends_on_tie,
     )
 
 
