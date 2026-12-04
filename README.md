@@ -61,7 +61,11 @@ Several AI systems are used as reviewers at each step. They do not produce the n
 
 ## Licence
 
-To be defined.
+Code: MIT, see [LICENSE](LICENSE). You can use, modify and redistribute it, including commercially, keeping the copyright notice.
+
+Data: `data/pv_2025_bids.csv` is derived from rankings published by GSE (Gestore dei Servizi Energetici); names were removed and columns reorganised. The source remains GSE.
+
+To cite this work, see [CITATION.cff](CITATION.cff).
 
 ## Author
 
