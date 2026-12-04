@@ -104,3 +104,35 @@ def test_alternative_reading_submission_order():
     by_time = {b.id: b for b in clear_auction(first, rule_5pct=False, intra_zone_order="submission").bids}
     assert by_price["late_cheap"].in_quota and by_price["x"].in_quota       # x is the bid that exceeds the quota
     assert by_time["x"].in_quota and not by_time["late_cheap"].in_quota     # quota already exceeded by x
+
+
+def test_zone_filled_exactly_to_its_quota_has_no_coefficient():
+    q = 497.841
+    res = clear_auction([Bid("a", "SICI", 400, 50), Bid("b", "SICI", q - 400, 52),
+                         Bid("n", "NORD", 2000, 60)], rule_5pct=False)
+    assert res.zone_coefficient["SICI"] == 0.0
+    assert all(b.in_quota for b in res.bids)
+
+
+def test_bid_after_a_zone_reaches_exactly_its_quota_is_the_exempt_one():
+    q = 497.841
+    res = clear_auction([Bid("a", "SICI", q, 50), Bid("b", "SICI", 100, 52), Bid("c", "SICI", 100, 53),
+                         Bid("n", "NORD", 2000, 60)], rule_5pct=False)
+    by_id = {b.id: b for b in res.bids}
+    assert by_id["b"].in_quota            # first bid that makes the zone exceed the quota
+    assert not by_id["c"].in_quota
+    assert by_id["c"].ranking_price == pytest.approx(53 + 6.2)
+
+
+def test_price_limits():
+    res = clear_auction([Bid("free", "NORD", 10, 0.0), Bid("top", "NORD", 10, 100.071)], rule_5pct=False)
+    assert res.accepted_ids == ["free", "top"]
+    with pytest.raises(ValueError):
+        clear_auction([Bid("neg", "NORD", 10, -0.01)])
+
+
+def test_tie_on_a_vertical_step_is_flagged():
+    # two bids at the same ranking price, only one fits under the demand curve
+    res = clear_auction([Bid("a", "NORD", 3300, 60), Bid("b", "NORD", 150, 68.0), Bid("c", "CNOR", 150, 68.0),
+                         Bid("d", "NORD", 150, 68.0)], rule_5pct=False)
+    assert res.outcome_depends_on_tie

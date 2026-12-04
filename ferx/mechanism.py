@@ -8,8 +8,10 @@ Sources (see docs/mechanism.md for the article-by-article mapping):
 
 Scope: ordinary solar PV ranking (not the NZIA ranking).
 
-All comparisons are exact: capacities are handled in integer kW and prices in
-integer micro-EUR/MWh, so thresholds are never affected by floating point.
+Inputs and outputs are plain floats, but every comparison that decides the
+outcome (zone quotas, coefficient brackets, 5% rule, demand curve) is done on
+integer kW and integer micro-EUR/MWh, so thresholds are not affected by floating
+point. `demand_price` is a float helper for display only.
 """
 
 from __future__ import annotations
