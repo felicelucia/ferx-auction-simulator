@@ -8,11 +8,24 @@ An open simulator of Italy's FER X renewable support auctions, starting with the
 
 The goal is a tool that anyone can inspect, rerun and reuse: for teaching, for research, and as a base for other Italian auctions (wind, storage, capacity).
 
+![FER 1 rebates by round and FER X 2025 bids by zone](docs/img/fer1_2025_bids.png)
+
+*Left: 16 FER 1 rounds (2019–2025), every bid, rebate on the tariff; most rounds sat at the 2% minimum because offered capacity was below the quota. Right: the 706 PV bids of FER X 2025 by market zone (Sicily in red). Details in [docs/past_auctions_fer1.md](docs/past_auctions_fer1.md).*
+
+## Why the December 2026 auction is different
+
+- 3,500 MW for about 6.5 GW of qualified PV projects, with a price-dependent demand curve.
+- Each market zone has a penalty-free quota; bids beyond it are ranked with a stepped penalty that depends on all MW **offered** in the zone, losers included.
+- Sicily has a 498 MW quota and about 4.8 GW of mature projects (Terna Econnextion, high-voltage requests in the most advanced stage, 31 October 2026): an internal race for the first 498 MW decides who enters.
+
+The `mechanism` module implements these rules exactly and is tested against hand-checked cases.
+
 ## What it will contain
 
 | Module | What it does | State |
 |---|---|---|
 | `data` | Public GSE results of the 2025 auction, without names (zone, rebate, MW) | **published** – see [data/README.md](data/README.md) |
+| `data` (history) | All 16 FER 1 Group A auction rounds 2019–2025, bid by bid, from GSE rankings | **published** – see [docs/past_auctions_fer1.md](docs/past_auctions_fer1.md) |
 | `mechanism` | Auction rules: demand curve, zonal coefficients, ranking, pay-as-bid | **published** – see [docs/mechanism.md](docs/mechanism.md) |
 | `finance` | Project economics and minimum acceptable price | **published** (first version) – see [docs/finance.md](docs/finance.md) |
 | `strategy` | How bidders choose their price, iterated to equilibrium | planned, to be rebuilt from the literature |
